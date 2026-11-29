@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.DS_Store
+tests/e2e/.out/
+STATUS.md
+

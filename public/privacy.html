@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <title>Privacy Policy · Tin-Can Telephone</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <style>
+      :root { --bg: #fafaf9; --text: #1c1917; --muted: #57534e; --line: #d6d3d1; --accent: #b45309; --box: #ffffff; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #0c0a09; --text: #f5f5f4; --muted: #a8a29e; --line: #44403c; --accent: #fbbf24; --box: #1c1917; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+      h1 { font-size: 1.9rem; line-height: 1.2; margin: 1.5rem 0 0.25rem; }
+      h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
+      p, li { margin: 0.5rem 0; }
+      ul { padding-left: 1.25rem; }
+      a { color: var(--accent); }
+      .muted { color: var(--muted); font-size: 0.95rem; }
+      .box { background: var(--box); border: 1px solid var(--line); border-radius: 0.75rem; padding: 0.25rem 1rem 0.5rem; margin: 1rem 0; }
+      .who { margin: 0.75rem 0; padding: 0.75rem 1rem; border-left: 4px solid var(--accent); background: var(--box); border-radius: 0 0.5rem 0.5rem 0; }
+      .who strong { display: block; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="./">← Back to Tin-Can Telephone</a></p>
+      <h1>Privacy Policy</h1>
+      <p class="muted">Last updated: <time datetime="2026-11-28">28 November 2026</time></p>
+
+      <div class="box">
+        <h2>The short version</h2>
+        <ul>
+          <li>Your file goes <strong>straight from one device to the other</strong>. We have no server that receives, keeps or looks at your file.</li>
+          <li>No account. No cookies. No analytics. No ads. Nothing is stored by this site, in its own storage or in your browser.</li>
+          <li>A free public service called PeerJS helps the two devices find each other. It sees only the setup messages, never the file.</li>
+          <li>Each device’s internet address is visible to the other device, and to the STUN and PeerJS services described below.</li>
+        </ul>
+      </div>
+
+      <h2>How it works</h2>
+      <p>Think of two tin cans joined by a string. The two devices are the cans, and the direct connection between them is the string. The PeerJS service is a free public “switchboard”: it only helps the two cans find each other, then steps out of the way. After that, the file travels directly between the two devices, encrypted while it is on its way.</p>
+
+      <h2>Who sees what</h2>
+      <div class="who">
+        <strong>Your friend’s device (directly)</strong>
+        The file, its name, its size, its type as claimed by the sender, and a short label for the other device and browser, such as “Chrome on Windows”. Each device also sees the other’s internet address, because that is how a direct connection works.
+      </div>
+      <div class="who">
+        <strong>The PeerJS service (0.peerjs.com)</strong>
+        The setup messages needed to connect the two devices: the random ID in the link, and technical connection details, which include each device’s internet address. It never receives the file, its name or its size. PeerJS is run by someone else, and its own rules apply to what it does with the setup messages.
+      </div>
+      <div class="who">
+        <strong>Google’s STUN server (stun.l.google.com)</strong>
+        A small request that lets your device learn how it looks from the internet. It includes your device’s internet address. Google may keep ordinary logs of such requests. No relay server is used, so the file never passes through a third party.
+      </div>
+      <div class="who">
+        <strong>The website host</strong>
+        Like any website, the company that hosts these pages (currently Cloudflare Pages) can see your internet address and which page you asked for when your browser loads the site. We have not turned on any analytics.
+      </div>
+
+      <h2>When anything is contacted</h2>
+      <p>Opening the home page, or opening a link someone sent you, only loads this page from the host. Your device does not contact the PeerJS service or Google until you tap Send or Receive. So a chat app that fetches a link to show a preview cannot use up a one-time link.</p>
+
+      <h2>What is stored</h2>
+      <p>Nothing is stored by this site: no cookies, no local storage, no account, no history of files or links. The link’s random ID only exists while the sender keeps the page open. The file you receive is saved only where you choose, or in your browser’s downloads.</p>
+
+      <h2>What this does not do</h2>
+      <p>Tin-Can Telephone does not hide who you are. Your friend’s device can see your internet address, which can reveal roughly where you are, and so can the services above. If you do not want that, do not use it. We do not make promises beyond what is written on this page.</p>
+
+      <h2>Changes</h2>
+      <p>If this site ever stores something new, or contacts a new service, this page and the date at the top will be updated first.</p>
+
+      <p class="muted"><a href="./terms.html">Terms</a> · <a href="./">Back to Tin-Can Telephone</a></p>
+    </main>
+  </body>
+</html>

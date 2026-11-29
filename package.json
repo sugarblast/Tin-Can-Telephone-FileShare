@@ -1,0 +1,27 @@
+{
+  "name": "tin-can-telephone",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Send a file straight from one browser to another. No account, no upload, no tracking.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --import ./tests/register.mjs --test \"tests/unit/*.test.js\"",
+    "test:e2e": "node tests/e2e/run.mjs"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "esbuild": "^0.28.0",
+    "playwright-core": "^1.50.0",
+    "tailwindcss": "^4.3.0",
+    "vite": "^7.0.0"
+  }
+}
