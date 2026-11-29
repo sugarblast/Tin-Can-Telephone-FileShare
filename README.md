@@ -2,6 +2,8 @@
 
 A free website that sends a file **straight from one browser to another**, like two tin cans and a string. No account, no upload to a server, no tracking.
 
+Website link: https://sugarblast.github.io/Tin-Can-Telephone-FileShare/
+
 The two devices are the cans. The direct connection (WebRTC) is the string. A free public "switchboard" (the PeerJS service) only helps the two cans find each other, then steps out of the way.
 
 > **Read `STATUS.md` first.** It says exactly what has been tested and what has not.
