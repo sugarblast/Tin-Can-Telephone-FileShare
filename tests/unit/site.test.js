@@ -149,3 +149,49 @@ test('footer links to Privacy and Terms open in a new tab, so a transfer is neve
   assert.match(main, /_blank/);
   assert.match(main, /noopener/);
 });
+
+test('logo: the picture and both icons exist, are the right kind of file, and are all files of this site', () => {
+  const bytes = (path) => readFileSync(join(root, path));
+  const logo = bytes('public/logo.webp');
+  assert.equal(logo.subarray(0, 4).toString('latin1'), 'RIFF');
+  assert.equal(logo.subarray(8, 12).toString('latin1'), 'WEBP');
+  assert.ok(logo.length < 100_000, 'the logo stays small (it is loaded on every page view)');
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  for (const [file, size] of [['public/favicon.png', 96], ['public/apple-touch-icon.png', 180]]) {
+    const data = bytes(file);
+    assert.ok(data.subarray(0, 8).equals(png), `${file} is a PNG`);
+    assert.equal(data.readUInt32BE(16), size, `${file} width`);
+    assert.equal(data.readUInt32BE(20), size, `${file} height`);
+  }
+  const { LOGO_URL } = brandSource();
+  assert.equal(LOGO_URL, './logo.webp', 'the page asks for the logo as a plain file of this site');
+});
+
+test('logo: every page points its tab icon and home-screen icon at files that exist; no emoji placeholder is left', () => {
+  for (const [file, prefix] of [['index.html', '/'], ['public/privacy.html', './'], ['public/terms.html', './']]) {
+    const html = read(file);
+    assert.ok(html.includes(`<link rel="icon" href="${prefix}favicon.png" type="image/png" />`), `${file}: tab icon`);
+    assert.ok(html.includes(`<link rel="apple-touch-icon" href="${prefix}apple-touch-icon.png" />`), `${file}: home-screen icon`);
+  }
+  assert.ok(!/favicon\.svg/.test([read('index.html'), read('public/privacy.html'), read('public/terms.html')].join('')), 'the old emoji icon is gone');
+  for (const file of walk('src')) assert.ok(!/🥫/u.test(read(file)), `${file}: no emoji placeholder left`);
+});
+
+test('logo: it is decoration next to the written name, so it has no alt text and no fixed size that could break a phone', () => {
+  const source = read('src/brand.js');
+  assert.match(source, /alt: ''/);
+  assert.match(source, /width: '720', height: '240'/, 'the real size is given so the page does not jump');
+  for (const file of ['src/main.js', 'src/views/home.js', 'src/views/sendView.js', 'src/views/receiveView.js']) {
+    for (const [, className] of read(file).matchAll(/logoImage\('([^']*)'\)/g)) {
+      assert.match(className, /\bw-auto\b|\bh-auto\b/, `${file}: "${className}" keeps the picture's proportions`);
+      assert.ok(!/\bw-\[|\bh-\[|\bw-\d{3,}/.test(className), `${file}: no huge fixed size`);
+    }
+  }
+});
+
+/** brand.js reads as text here: it builds DOM elements, which plain Node does not have. */
+function brandSource() {
+  const match = read('src/brand.js').match(/export const LOGO_URL = '([^']+)'/);
+  assert.ok(match, 'LOGO_URL is a plain string');
+  return { LOGO_URL: match[1] };
+}

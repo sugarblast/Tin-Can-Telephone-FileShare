@@ -3,7 +3,7 @@
 //   #/receive/<id>      the screen a link opens. Static: it contacts nobody until the person taps Receive.
 
 import './style.css';
-import { LOGO, NAME } from './brand.js';
+import { logoImage, NAME } from './brand.js';
 import { h } from './ui.js';
 import { createHomeView } from './views/home.js';
 import { createReceiveView } from './views/receiveView.js';
@@ -45,7 +45,7 @@ document.getElementById('app').replaceChildren(
   h(
     'div',
     { class: 'flex min-h-screen flex-col' },
-    h('header', { class: 'mx-auto w-full max-w-xl px-4 pt-6' }, h('a', { href: '#/', class: 'inline-flex items-center gap-2 text-lg font-bold no-underline' }, h('span', { 'aria-hidden': 'true', class: 'text-2xl' }, LOGO), NAME)),
+    h('header', { class: 'mx-auto w-full max-w-xl px-4 pt-6' }, h('a', { href: '#/', class: 'inline-flex items-center gap-2 text-lg font-bold no-underline' }, logoImage('h-8 w-auto'), NAME)),
     main,
     h('footer', { class: 'mx-auto w-full max-w-xl px-4 pb-8 text-sm text-stone-600 dark:text-stone-400' }, h('p', {}, 'Free. No account, no cookies, no tracking. ', h('a', { href: './privacy.html', class: footerLink, ...newTab }, 'Privacy'), ' · ', h('a', { href: './terms.html', class: footerLink, ...newTab }, 'Terms'))),
   ),

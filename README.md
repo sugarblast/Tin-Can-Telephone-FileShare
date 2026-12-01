@@ -1,4 +1,4 @@
-# Tin-Can Telephone 🥫〰️〰️〰️🥫
+# Tin-Can Telephone
 
 A free website that sends a file **straight from one browser to another**, like two tin cans and a string. No account, no upload to a server, no tracking.
 
@@ -16,7 +16,7 @@ Needs Node 22.13 or newer.
 npm install
 npm run dev          # local site
 npm run build        # makes dist/ (the static site)
-npm test             # 116 checks in plain Node (protocol, hostile peers, saving, CSP, pages)
+npm test             # 119 checks in plain Node (protocol, hostile peers, saving, CSP, pages)
 npx playwright install chromium   # once, for the next command
 npm run test:e2e     # real Chrome, two pages, real WebRTC channel (about 5 minutes)
 ```
@@ -75,11 +75,11 @@ All times are in `TIMING` in `src/share/config.js`.
 
 ## Decisions taken (guide section 3)
 
-D1 one file per link · D2 no limit when saving to disk, 100 MB in memory · D3 no relay · D4 receiver confirms before saving · D5 "I have the right to send this file" checkbox · D6 QR code later (v1.1) · D7 PeerJS risk accepted, all PeerJS code is in `src/share/peer.js` · D8 name "Tin-Can Telephone", **emoji placeholder instead of a logo** · D9 warning for program and script file endings · D10 Cloudflare Pages from GitHub (you deploy).
+D1 one file per link · D2 no limit when saving to disk, 100 MB in memory · D3 no relay · D4 receiver confirms before saving · D5 "I have the right to send this file" checkbox · D6 QR code later (v1.1) · D7 PeerJS risk accepted, all PeerJS code is in `src/share/peer.js` · D8 name "Tin-Can Telephone" with the supplied logo (`public/logo.webp`) · D9 warning for program and script file endings · D10 Cloudflare Pages from GitHub (you deploy).
 
 ## Things to fill in
 
-- **Logo:** `src/brand.js` (`LOGO`, `LOGO_STRING`) and `public/favicon.svg` currently use the 🥫 emoji.
+- **Logo (done):** the supplied picture is `public/logo.webp` (shown in the header, on the home page and on the two waiting screens). The tab icon `public/favicon.png` is a square crop of the same artwork (the left can and the start of the string), because the whole logo is too wide to read at 16 px; the iPhone icon `public/apple-touch-icon.png` has the whole logo. To change any of them, replace the file, same name. A dedicated square icon from your designer would be better for the tab.
 - **Contact details:** the Terms and Privacy pages have no contact address. Add one if you want people to be able to reach you.
 - **Legal review:** both pages are plain-language drafts, not legal advice. Have them looked at before you promote the site.
 - Domain and repo name: not needed by the code (relative paths everywhere).
@@ -91,8 +91,8 @@ src/main.js            hash router, header and footer
 src/views/             home.js (pick a file) · sendView.js · receiveView.js
 src/share/             config · errors · peer (the only PeerJS file) · wire · sender · receiver · sink
 src/ui.js              tiny DOM helper (text only, never markup)
-src/brand.js           name and logo placeholder
-public/                privacy.html · terms.html · _headers · favicon.svg
+src/brand.js           name, and logoImage() (the one place the logo picture is made)
+public/                privacy.html · terms.html · _headers · logo.webp · favicon.png · apple-touch-icon.png
 build/csp.js           the Content-Security-Policy, injected into index.html at build time
 tests/unit/            plain-Node tests (use tests/fakes/peerjs.js, an in-memory stand-in)
 tests/e2e/             real-Chrome tests (use tests/fakes/peerjs-browser.js, real WebRTC, fake switchboard)

@@ -1,6 +1,6 @@
 // The home screen: pick a file, confirm you may send it, make a link. Then the send screen takes over.
 
-import { LOGO_STRING } from '../brand.js';
+import { logoImage } from '../brand.js';
 import { formatBytes } from '../share/wire.js';
 import { classes, h, primaryButton, secondaryButton } from '../ui.js';
 import { createSendView } from './sendView.js';
@@ -84,7 +84,7 @@ export function createHomeView() {
     } });
 
     root.replaceChildren(
-      h('div', { class: 'space-y-2 text-center' }, h('p', { class: 'text-4xl', 'aria-hidden': 'true' }, LOGO_STRING), h('h1', { class: 'text-3xl font-bold tracking-tight' }, 'Send a file straight to a friend'), h('p', { class: classes.muted }, 'Pick a file, get a one-time link, and your friend receives it directly from your device.')),
+      h('div', { class: 'space-y-2 text-center' }, logoImage('mx-auto mb-2 h-auto w-64 max-w-full'), h('h1', { class: 'text-3xl font-bold tracking-tight' }, 'Send a file straight to a friend'), h('p', { class: classes.muted }, 'Pick a file, get a one-time link, and your friend receives it directly from your device.')),
       zone,
       chosen,
       error,

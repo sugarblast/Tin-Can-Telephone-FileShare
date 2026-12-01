@@ -1,6 +1,7 @@
 // The screen a person sees after tapping "Make a link": the link, who is asking, progress, and the result.
 // Phases come from the sender: starting, waiting, asking, choosing, sending, done, failed, ended.
 
+import { logoImage } from '../brand.js';
 import { createSender } from '../share/sender.js';
 import { formatBytes, formatSpeed } from '../share/wire.js';
 import { classes, h, primaryButton, progressBar, secondaryButton } from '../ui.js';
@@ -61,7 +62,7 @@ export function createSendView({ file, onBack }) {
           el: card(
             h('h2', { class: classes.heading }, 'Waiting for your friend to choose'),
             h('p', { class: classes.muted }, 'They can see the file’s name and size, and decide whether to save it. Keep this page open.'),
-            h('p', { class: 'animate-pulse text-2xl', 'aria-hidden': 'true' }, '🥫〰️〰️〰️🥫'),
+            logoImage('h-auto w-40 max-w-full animate-pulse'),
             secondaryButton('Cancel', () => sender.cancel()),
           ),
         };

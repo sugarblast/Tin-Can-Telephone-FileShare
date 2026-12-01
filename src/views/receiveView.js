@@ -2,6 +2,7 @@
 // link preview can never use up a one-time link).
 // Phases come from the receiver: ready, connecting, waiting, choosing, receiving, saving, done, declined, failed, ended.
 
+import { logoImage } from '../brand.js';
 import { LINK_ID } from '../share/config.js';
 import { createReceiver } from '../share/receiver.js';
 import { formatBytes, formatSpeed } from '../share/wire.js';
@@ -54,7 +55,7 @@ export function createReceiveView({ id }) {
           el: card(
             h('h2', { class: classes.heading }, 'Waiting for your friend to say yes…'),
             h('p', { class: classes.muted }, 'They can see what kind of device you are using, and will choose whether to send the file.'),
-            h('p', { class: 'animate-pulse text-2xl', 'aria-hidden': 'true' }, '🥫〰️〰️〰️🥫'),
+            logoImage('h-auto w-40 max-w-full animate-pulse'),
             secondaryButton('Cancel', () => receiver.cancel()),
           ),
         };

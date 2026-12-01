@@ -21,7 +21,7 @@ await mkdir(shots, { recursive: true });
 await mkdir(files, { recursive: true });
 
 const site = await buildSite();
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
 const server = createServer(async (req, res) => {
   try {
     const asked = new URL(req.url, 'http://x').pathname;
@@ -137,6 +137,12 @@ async function writeTestFile(name, size, seed, { viaPage = false } = {}) {
 
 const shot = (page, label) => page.screenshot({ path: join(shots, `${label}.png`) });
 const text = (page, pattern, timeout = 20_000) => page.getByText(pattern).first().waitFor({ timeout });
+/** Every <img> on the page: how many there are, and how many really loaded (a blocked or missing file has no width). */
+const images = (page) => page.evaluate(async () => {
+  const all = [...document.images];
+  await Promise.all(all.map((img) => img.decode().catch(() => {})));
+  return { total: all.length, loaded: all.filter((img) => img.complete && img.naturalWidth > 0).length, alt: all.map((img) => img.getAttribute('alt')), src: all.map((img) => img.getAttribute('src')) };
+});
 const overflowing = (page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 
 async function choosePageFile(page, file) {
@@ -212,6 +218,16 @@ async function scenarioHome(label, viewport, colorScheme) {
 
   const links = await page.locator('footer a').evaluateAll((anchors) => anchors.map((a) => ({ href: a.getAttribute('href'), target: a.target, rel: a.rel })));
   check(`[${label}] Privacy and Terms open in a new tab`, links.length === 2 && links.every((l) => l.target === '_blank' && /noopener/.test(l.rel)), JSON.stringify(links));
+  const pictures = await images(page);
+  check(`[${label}] the logo shows in the header and on the home page (2 pictures, both loaded, both decoration with no alt text)`, pictures.total === 2 && pictures.loaded === 2 && pictures.alt.every((alt) => alt === ''), JSON.stringify(pictures));
+  const icons = await page.evaluate(() => [...document.querySelectorAll('link[rel~=icon], link[rel=apple-touch-icon]')].map((link) => ({ rel: link.rel, url: link.href })));
+  const fetched = await Promise.all(icons.map(async (icon) => {
+    const response = await fetch(icon.url);
+    return { ...icon, status: response.status, type: response.headers.get('content-type'), bytes: (await response.arrayBuffer()).byteLength };
+  }));
+  check(`[${label}] the tab icon and the home-screen icon are both served by this site, as PNG pictures`, fetched.length === 2 && fetched.every((icon) => icon.url.startsWith(base) && icon.status === 200 && icon.type === 'image/png' && icon.bytes > 500), JSON.stringify(fetched));
+  const box = await page.locator('main img').boundingBox();
+  check(`[${label}] the home logo keeps its shape (3:1) and fits the screen`, box && Math.abs(box.width / box.height - 3) < 0.05 && box.x >= 0 && box.x + box.width <= viewport.width, JSON.stringify(box));
   check(`[${label}] nothing was contacted on the home page`, s.log.signals === 0 && s.log.registered.length === 0);
   check(`[${label}] no policy violations or console errors on the home page`, s.log.problems.length === 0 && (await page.evaluate(() => window.__csp.length)) === 0, `${s.log.problems.join(' | ')}`);
   await s.close();
@@ -374,6 +390,10 @@ async function scenarioDeclines(label, viewport, colorScheme) {
   let receiver = await s.open(link);
   await receiver.getByRole('button', { name: 'Receive' }).click();
   await text(sender, 'Someone opened your link');
+  await text(receiver, 'Waiting for your friend to say yes');
+  const waitingPictures = await images(receiver);
+  check(`[${label}] the receiver's waiting screen shows the logo, loaded`, waitingPictures.loaded === waitingPictures.total && waitingPictures.total === 2, JSON.stringify(waitingPictures));
+  await shot(receiver, `${label}-receive-waiting`);
   await sender.getByRole('button', { name: 'Don’t send' }).click();
   await text(receiver, 'Your friend chose not to send the file.');
   await text(sender, 'You did not send it.');
@@ -392,6 +412,10 @@ async function scenarioDeclines(label, viewport, colorScheme) {
   await text(sender, 'Someone opened your link');
   await sender.getByRole('button', { name: 'Send the file' }).click();
   await text(receiver, 'Your friend wants to send you a file');
+  await text(sender, 'Waiting for your friend to choose');
+  const choosingPictures = await images(sender);
+  check(`[${label}] the sender's "waiting for your friend to choose" screen shows the logo, loaded`, choosingPictures.loaded === choosingPictures.total && choosingPictures.total === 2, JSON.stringify(choosingPictures));
+  await shot(sender, `${label}-send-choosing`);
   await receiver.getByRole('button', { name: 'Don’t save' }).click();
   await text(sender, 'chose not to save the file');
   await text(receiver, 'Nothing was saved.');
