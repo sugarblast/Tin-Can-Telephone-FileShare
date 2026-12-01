@@ -6,8 +6,6 @@ Website link: https://sugarblast.github.io/Tin-Can-Telephone-FileShare/
 
 The two devices are the cans. The direct connection (WebRTC) is the string. A free public "switchboard" (the PeerJS service) only helps the two cans find each other, then steps out of the way.
 
-> **Read `STATUS.md` first.** It says exactly what has been tested and what has not.
-
 ## Run it
 
 Needs Node 22.13 or newer.
