@@ -2,9 +2,9 @@
 
 A free website that sends a file **straight from one browser to another**, like two tin cans and a string. No account, no upload to a server, no tracking.
 
-Website link: https://sugarblast.github.io/Tin-Can-Telephone-FileShare/
-
 The two devices are the cans. The direct connection (WebRTC) is the string. A free public "switchboard" (the PeerJS service) only helps the two cans find each other, then steps out of the way.
+
+> **Read `STATUS.md` first.** It says exactly what has been tested and what has not.
 
 ## Run it
 
@@ -14,7 +14,7 @@ Needs Node 22.13 or newer.
 npm install
 npm run dev          # local site
 npm run build        # makes dist/ (the static site)
-npm test             # 119 checks in plain Node (protocol, hostile peers, saving, CSP, pages)
+npm test             # 126 checks in plain Node (protocol, hostile peers, saving, CSP, pages)
 npx playwright install chromium   # once, for the next command
 npm run test:e2e     # real Chrome, two pages, real WebRTC channel (about 5 minutes)
 ```
@@ -31,7 +31,7 @@ Deploying is up to you (it is a static site: build command `npm run build`, outp
 6. **Never open, run or display a received file.** Names are shown as text only.
 7. **Strict Content Security Policy**, built at build time (`build/csp.js`): scripts and styles only from the site, connections only to `https://0.peerjs.com` and `wss://0.peerjs.com`.
 8. **No relay server.** Only Google's public STUN server is listed (`src/share/config.js`). If a relay (TURN) is ever added, the privacy page must say so.
-9. **Privacy and Terms pages** with a "Last updated" date. Update the pages and the date (both files) whenever the site stores something new or contacts a new service.
+9. **Privacy and Terms pages** with a "Last updated" date. Update the pages and the date (both files) whenever the site stores something new, contacts a new service, or links to one in a new way. (The Donations window is already covered in both pages; the date is 30 November 2026.)
 10. **Plain-language errors and honest claims.** Say "straight from one device to the other". Never say "anonymous", "untraceable" or "100% secure".
 
 `tests/unit/site.test.js` checks several of these automatically (no storage, no outside calls, no `innerHTML`, PeerJS only imported dynamically in `peer.js`, the CSP, the headers).
@@ -78,6 +78,7 @@ D1 one file per link · D2 no limit when saving to disk, 100 MB in memory · D3 
 ## Things to fill in
 
 - **Logo (done):** the supplied picture is `public/logo.webp` (shown in the header, on the home page and on the two waiting screens). The tab icon `public/favicon.png` is a square crop of the same artwork (the left can and the start of the string), because the whole logo is too wide to read at 16 px; the iPhone icon `public/apple-touch-icon.png` has the whole logo. To change any of them, replace the file, same name. A dedicated square icon from your designer would be better for the tab.
+- **Dev info and Donations windows (footer buttons):** the addresses are two constants, `DEVELOPER` in `src/dialogs/devInfo.js` and `DONATE` in `src/dialogs/donations.js`. Still to confirm: Bookworm Ahoy's final web address (it is `bookworm-1rt.pages.dev`, the address used for testing) and whether the Game demo card should be renamed. To change the Zelle account, replace `public/zelle-qr.png` (keep the 505 x 628 size or change `width` and `height` in `donations.js`; a test checks they match). The Zelle code is shown exactly as supplied, on a white square, and must never be redrawn, recompressed or resized.
 - **Contact details:** the Terms and Privacy pages have no contact address. Add one if you want people to be able to reach you.
 - **Legal review:** both pages are plain-language drafts, not legal advice. Have them looked at before you promote the site.
 - Domain and repo name: not needed by the code (relative paths everywhere).
@@ -88,9 +89,11 @@ D1 one file per link · D2 no limit when saving to disk, 100 MB in memory · D3 
 src/main.js            hash router, header and footer
 src/views/             home.js (pick a file) · sendView.js · receiveView.js
 src/share/             config · errors · peer (the only PeerJS file) · wire · sender · receiver · sink
+src/dialogs/           infoDialog (the shared pop-up and link card) · devInfo · donations
+src/icons.js           small outline icons, built element by element (no innerHTML)
 src/ui.js              tiny DOM helper (text only, never markup)
 src/brand.js           name, and logoImage() (the one place the logo picture is made)
-public/                privacy.html · terms.html · _headers · logo.webp · favicon.png · apple-touch-icon.png
+public/                privacy.html · terms.html · _headers · logo.webp · favicon.png · apple-touch-icon.png · zelle-qr.png
 build/csp.js           the Content-Security-Policy, injected into index.html at build time
 tests/unit/            plain-Node tests (use tests/fakes/peerjs.js, an in-memory stand-in)
 tests/e2e/             real-Chrome tests (use tests/fakes/peerjs-browser.js, real WebRTC, fake switchboard)

@@ -4,6 +4,8 @@
 
 import './style.css';
 import { logoImage, NAME } from './brand.js';
+import { openDevDialog } from './dialogs/devInfo.js';
+import { openDonateDialog } from './dialogs/donations.js';
 import { h } from './ui.js';
 import { createHomeView } from './views/home.js';
 import { createReceiveView } from './views/receiveView.js';
@@ -39,7 +41,11 @@ window.addEventListener('beforeunload', (event) => {
 });
 
 const newTab = { target: '_blank', rel: 'noopener noreferrer' }; // so a transfer in progress is never interrupted
-const footerLink = 'underline underline-offset-2 hover:no-underline';
+// Every footer item is at least 2rem tall so it is easy to tap. Dev info and Donations are buttons, not links: they open
+// a small window on this page (no new tab, no navigation, nothing contacted until a link inside the window is clicked).
+const footerItem = 'inline-flex min-h-8 items-center rounded-sm underline underline-offset-2 hover:text-stone-900 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:hover:text-stone-100';
+const devInfoButton = h('button', { type: 'button', class: `${footerItem} cursor-pointer`, 'aria-haspopup': 'dialog', onclick: () => openDevDialog() }, 'Dev info');
+const donationsButton = h('button', { type: 'button', class: `${footerItem} cursor-pointer`, 'aria-haspopup': 'dialog', onclick: () => openDonateDialog() }, 'Donations');
 
 document.getElementById('app').replaceChildren(
   h(
@@ -47,7 +53,12 @@ document.getElementById('app').replaceChildren(
     { class: 'flex min-h-screen flex-col' },
     h('header', { class: 'mx-auto w-full max-w-xl px-4 pt-6' }, h('a', { href: '#/', class: 'inline-flex items-center gap-2 text-lg font-bold no-underline' }, logoImage('h-8 w-auto'), NAME)),
     main,
-    h('footer', { class: 'mx-auto w-full max-w-xl px-4 pb-8 text-sm text-stone-600 dark:text-stone-400' }, h('p', {}, 'Free. No account, no cookies, no tracking. ', h('a', { href: './privacy.html', class: footerLink, ...newTab }, 'Privacy'), ' · ', h('a', { href: './terms.html', class: footerLink, ...newTab }, 'Terms'))),
+    h(
+      'footer',
+      { class: 'mx-auto w-full max-w-xl px-4 pb-8 text-sm text-stone-600 dark:text-stone-400' },
+      h('p', {}, 'Free. No account, no cookies, no tracking.'),
+      h('div', { class: 'mt-1 flex flex-wrap items-center gap-x-6 gap-y-1' }, h('a', { href: './privacy.html', class: footerItem, ...newTab }, 'Privacy'), h('a', { href: './terms.html', class: footerItem, ...newTab }, 'Terms'), devInfoButton, donationsButton),
+    ),
   ),
 );
 

@@ -4,6 +4,28 @@
   color-scheme: light dark;
 }
 
+/* The sizes of the "Dev info" and "Donations" windows (src/dialogs). Colours, borders and corners are Tailwind classes
+   in the code; only what a class name cannot say is here. In the components layer so a class always wins. */
+@layer components {
+  .sheet {
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto; /* a short screen scrolls inside the window */
+  }
+  .link-card {
+    /* only the border and the lift animate: never the focus ring, which must appear at once in its own colour */
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .zelle-qr {
+    display: block;
+    width: min(100%, 14rem);
+    height: auto;
+    background: #fff; /* a QR code needs a light margin around it, whatever the theme */
+    image-rendering: pixelated; /* the squares stay sharp */
+  }
+}
+
 /* People who ask their device for less motion get none. */
 @media (prefers-reduced-motion: reduce) {
   *,

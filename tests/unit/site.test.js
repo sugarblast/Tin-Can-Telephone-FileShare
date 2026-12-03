@@ -64,7 +64,7 @@ test('policy pages: both exist, carry the same "Last updated" date, and link bac
     return match[1];
   });
   assert.equal(dates[0], dates[1]);
-  assert.equal(dates[0], '28 November 2026');
+  assert.equal(dates[0], '30 November 2026');
 });
 
 test('privacy page says what the guide requires it to say', () => {
@@ -195,3 +195,73 @@ function brandSource() {
   assert.ok(match, 'LOGO_URL is a plain string');
   return { LOGO_URL: match[1] };
 }
+
+// ---------------------------------------------------------------------------------- Dev info and Donations windows
+
+test('dialogs: every link in Dev info and Donations is exactly the one the author gave', () => {
+  const urls = [...read('src/dialogs/devInfo.js').matchAll(/url: '([^']+)'/g), ...read('src/dialogs/donations.js').matchAll(/url: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(urls, [
+    'https://www.linkedin.com/in/samman-regmi/',
+    'https://github.com/sugarblast',
+    'https://bookworm-1rt.pages.dev/',
+    'https://sugarblast.github.io/Game-demo/',
+    'https://paypal.me/SammanRegmi',
+    'https://venmo.com/u/Samman-Regmi',
+  ]);
+});
+
+test('dialogs: links open in a new tab, safely, and say so; nothing is loaded from another site', () => {
+  const card = read('src/dialogs/infoDialog.js');
+  assert.match(card, /target: '_blank'/);
+  assert.match(card, /rel: 'noopener noreferrer'/);
+  assert.match(card, /\(opens in a new tab\)/);
+  for (const file of walk('src')) {
+    const source = code(file);
+    assert.ok(!/\b(src|href)\s*[:=]\s*['"`]https?:/.test(source.replace(/url: '[^']+'/g, '')), `${file}: no picture, script or font is addressed outside this site`);
+  }
+  assert.match(read('src/dialogs/donations.js'), /zelleImage: '\.\/zelle-qr\.png'/, 'the Zelle code is a file of this site');
+});
+
+test('dialogs: the shared window uses the browser’s own modal dialog, is labelled, closes on the right events, and keeps one window', () => {
+  const source = read('src/dialogs/infoDialog.js');
+  assert.match(source, /showModal\(\)/);
+  assert.match(source, /'aria-labelledby'/);
+  assert.match(source, /'aria-label': 'Close'/);
+  assert.match(source, /addEventListener\('hashchange'/);
+  assert.match(source, /removeEventListener\('hashchange'/);
+  assert.match(source, /getBoundingClientRect\(\)/, 'a backdrop click is checked against the window’s box');
+  assert.match(source, /existing\?\.open\) return existing/, 'pressing the footer button twice keeps one window');
+  assert.match(source, /dialog\.remove\(\)/);
+});
+
+test('dialogs: the footer has Dev info and Donations as buttons that open a dialog, at least 2rem tall', () => {
+  const main = read('src/main.js');
+  assert.match(main, /h\('button', \{ type: 'button', class: `\$\{footerItem\} cursor-pointer`, 'aria-haspopup': 'dialog', onclick: \(\) => openDevDialog\(\) \}, 'Dev info'\)/);
+  assert.match(main, /h\('button', \{ type: 'button', class: `\$\{footerItem\} cursor-pointer`, 'aria-haspopup': 'dialog', onclick: \(\) => openDonateDialog\(\) \}, 'Donations'\)/);
+  assert.match(main, /const footerItem = '[^']*\bmin-h-8\b/);
+});
+
+test('dialogs: the Zelle picture is a PNG of the size the page says, and the window shows it on a white square', () => {
+  const png = readFileSync(join(root, 'public/zelle-qr.png'));
+  assert.ok(png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), 'a PNG');
+  const source = read('src/dialogs/donations.js');
+  assert.ok(source.includes(`width: '${png.readUInt32BE(16)}'`) && source.includes(`height: '${png.readUInt32BE(20)}'`), 'width and height in the code match the picture, so the page does not jump');
+  assert.match(source, /bg-white p-4/, 'the white square with a margin');
+  assert.match(read('src/style.css'), /\.zelle-qr \{[^}]*background: #fff;[^}]*image-rendering: pixelated;/);
+  assert.ok(png.length < 100_000, 'a small file');
+});
+
+test('dialogs: no markup string is ever built (icons are made element by element); the page’s security policy stays as it was', () => {
+  assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(code('src/icons.js')));
+  const csp = buildCsp();
+  assert.ok(csp.includes("img-src 'self' data:"), 'pictures only from this site');
+  assert.ok(!/linkedin|github|paypal|venmo|zelle/i.test(csp), 'no payment or profile site is allowed to be contacted');
+});
+
+test('legal pages: both have a Donations section with the author’s wording, and the same new date', () => {
+  const privacy = read('public/privacy.html');
+  const terms = read('public/terms.html');
+  assert.match(privacy, /<h2>Donations<\/h2>\s*<p>The Donations window on the site has links to PayPal and Venmo and a Zelle QR code\. The QR code is a picture served from this site, and the two links are ordinary links that open in a new tab: nothing is loaded from PayPal, Venmo or Zelle unless you click a link\. If you choose to donate, the payment happens on their sites or in your bank’s app under their own policies, and Tin-Can Telephone never sees or stores any payment details\. Donating is optional and does not change what the site does or collects\.<\/p>/);
+  assert.match(terms, /<h2>Donations<\/h2>\s*<p>Tin-Can Telephone is free\. The Donations window offers optional ways to give \(PayPal, Zelle and Venmo\)\. A donation is a voluntary gift to the author: it does not buy features, support, a warranty or any change to these Terms\. Payments are handled entirely by those services under their own terms, and we are not responsible for them\. Tin-Can Telephone never sees or stores your payment details\.<\/p>/);
+  for (const html of [privacy, terms]) assert.ok(html.includes('<time datetime="2026-11-30">30 November 2026</time>'));
+});
